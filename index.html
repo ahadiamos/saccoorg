@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sacco Management System (Offline)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Developer Access Prompt -->
+  <div id="developerAccessOverlay" class="overlay" style="display:flex">
+    <div class="panel">
+      <h1>DEVELOPER ACCESS REQUIRED</h1>
+      <p>
+        Please enter the developer access code to continue setting up this system.
+      </p>
+      <div class="row">
+        <input id="developerCode" type="password" placeholder="Enter Developer Access Code"/>
+        <button class="btn success" onclick="checkDeveloperCode()">Continue Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription block -->
+  <div id="subscriptionOverlay" class="overlay">
+    <div class="panel">
+      <h1>SUBSCRIPTION EXPIRED</h1>
+      <p>
+        Your subscription is used up. Please contact the system developer
+        <b>MBEBAICT-B Digital Software Tech.Solutions</b> on
+        <b>0780499004</b> or <b>mbsdigitalsoftwaretech.Solutions@gmail.com</b>
+        to <span class="pay">PAY</span> for the New Subscription and unlock your system.
+      </p>
+      <div class="row">
+        <input id="unlockCode" type="password" placeholder="Enter Access Code"/>
+        <button class="btn success" onclick="unlockSystem()">Unlock System</button>
+      </div>
+      <p class="note" style="color:rgba(255,255,255,.9); margin-top:10px">
+        Tip: For offline portability across devices, use Settings → Export Backup and import on the new device.
+      </p>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <div id="loginScreen" class="container-center" style="display:none">
+    <div class="card">
+      <div class="login-header">
+        <div class="logo" id="loginLogoBox" title="Sacco Logo">
+          <span style="font-weight:900;color:#6b7280">LOGO</span>
+        </div>
+      </div>
+
+      <div class="h1" id="loginGroupName">Sacco Management System</div>
+      <div class="h2">Offline Login Portal</div>
+
+      <div class="field">
+        <label>Select Portal</label>
+        <select id="loginPortal">
+          <option value="admin">Admin Portal</option>
+          <option value="member">Member Portal</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Username / Account Number / Phone</label>
+        <input id="loginUsername" type="text" placeholder="Enter username or account no."/>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter password"/>
+      </div>
+
+      <button class="btn" style="width:100%; margin-top:10px" onclick="loginUser()">Login</button>
+
+      <div class="login-footer" id="loginCopyright"></div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="appShell">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebarHeader">
+        <div class="sLogo" id="sidebarLogoBox"><span style="font-weight:900;opacity:.85">LOGO</span></div>
+        <div class="gName" id="sidebarGroupName">Sacco Group</div>
+        <div class="uName" id="sidebarUserName">User</div>
+        <div class="uRole" id="sidebarUserRole">Role</div>
+      </div>
+      <div class="menu" id="menu"></div>
+    </div>
+
+    <div class="content" id="content">
+      <div class="topbar">
+        <div class="topbarLeft">
+          <button class="hamburger noPrint" onclick="toggleSidebar()">☰</button>
+          <div>
+            <div class="pageTitle" id="pageTitle">Dashboard</div>
+            <div class="note" id="pageSubtitle">Overview</div>
+          </div>
+        </div>
+        <div class="actions noPrint">
+          <span class="badge" id="currentUserBadge">User</span>
+          <button class="btn danger small" onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+
+      <!-- Sections -->
+      <div id="section_dashboard" class="section">
+        <div class="actions noPrint" style="justify-content:flex-end; margin-bottom:10px">
+          <button class="btn info small" onclick="copyDocFromElement('dashboardPrintArea','Dashboard Overview')">Copy as Word</button>
+          <button class="btn small" onclick="printElement('dashboardPrintArea')">Print</button>
+        </div>
+
+        <div id="dashboardPrintArea" class="printArea">
+          <div class="grid" id="metricsGrid"></div>
+
+          <div class="panel">
+            <h2>Recent Transactions</h2>
+            <div class="tableWrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Member</th><th>Type</th><th>Amount (UGX)</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTxBody">
+                  <tr><td colspan="4" style="text-align:center">No transactions</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="section_register" class="section hidden">
+        <div class="panel">
+          <h2>Register New Member</h2>
+          <div class="note">Member passwords are auto-generated; you can view them in Member Details.</div>
+
+          <form onsubmit="registerMember(event)">
+            <div class="row2" style="margin-top:12px">
+              <div class="field"><label>First Name *</label><input id="mFirst" required/></div>
+              <div class="field"><label>Last Name *</label><input id="mLast" required/></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Date of Birth *</label><input id="mDob" type="date" required/></div>
+              <div class="field">
+                <label>Gender *</label>
+                <select id="mGender" required>
+                  <option value="">Select</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                </select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>NIN Number *</label><input id="mNin" required/></div>
+              <div class="field"><label>Nationality *</label><input id="mNat" value="Ugandan" required/></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Phone Number *</label><input id="mPhone" required/></div>
+              <div class="field"><label>Email</label><input id="mEmail" type="email"/></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>District *</label><input id="mDistrict" required/></div>
+              <div class="field"><label>Village/Town *</label><input id="mVillage" required/></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Occupation</label><input id="mOcc"/></div>
+              <div class="field">
+                <label>Account Type *</label>
+                <select id="mType" required onchange="toggleOther('mType','mTypeOtherWrap')">
+                  <option value="">Select Type</option>
+                  <option>Individual Account</option>
+                  <option>Group Account</option>
+                  <option>Institutional Account</option>
+                  <option>Junior Account</option>
+                  <option>Business Account</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field hidden" id="mTypeOtherWrap">
+              <label>Specify Account Type *</label>
+              <input id="mTypeOther"/>
+            </div>
+            <div class="field">
+              <label>Custom Account Number (Optional)</label>
+              <input id="mAccCustom" placeholder="Leave blank for auto-generation"/>
+            </div>
+            <div class="field">
+              <label>Member Photo (Optional)</label>
+              <input id="mPhoto" type="file" accept="image/*" onchange="previewImage(event,'mPhotoPreview')"/>
+              <div style="margin-top:10px; border:2px dashed #d1d5db; border-radius:12px; padding:12px; text-align:center" id="mPhotoPreview">No photo</div>
+            </div>
+
+            <button class="btn" style="width:100%; margin-top:8px">Register Member</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="section_members" class="section hidden">
+        <div class="panel">
+          <h2>All Members</h2>
+          <div class="actions noPrint" style="justify-content:space-between; margin-bottom:10px">
+            <div class="search-container">
+              <span class="search-icon">🔍</span>
+              <input id="memberSearch" placeholder="Search name / account / phone..." oninput="renderMembersTable()" style="max-width:420px"/>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end">
+              <button class="btn info small" onclick="copyDocFromElement('membersPrintArea','Members Report')">Copy as Word</button>
+              <button class="btn small" onclick="printElement('membersPrintArea')">Print</button>
+            </div>
+          </div>
+
+          <div id="membersPrintArea" class="printArea">
+            <div class="tableWrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Account No.</th><th>Name</th><th>Phone</th><th>Account Type</th><th>Savings</th><th class="noPrint">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="membersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="section_transactions" class="section hidden">
+        <div class="panel">
+          <h2>Record Transaction</h2>
+          <form onsubmit="recordTransaction(event)">
+            <div class="row2">
+              <div class="field">
+                <label>Select Member *</label>
+                <select id="tMember" required onchange="renderSelectedMemberSummary()"></select>
+              </div>
+              <div class="field">
+                <label>Transaction Date *</label>
+                <input id="tDate" type="date" required/>
+              </div>
+            </div>
+
+            <div id="selectedMemberBox" class="notice hidden"></div>
+
+            <div class="row2">
+              <div class="field">
+                <label>Transaction Type *</label>
+                <select id="tType" required onchange="toggleTransactionType()">
+                  <option value="">Select Type</option>
+                  <option>Savings</option>
+                  <option>Fixed Savings</option>
+                  <option>Withdrawal</option>
+                  <option>Membership Fee</option>
+                  <option>Loan Application Fee</option>
+                  <option>Buying member passbook</option>
+                  <option>Development Fund</option>
+                  <option>Loan Processing Fee</option>
+                  <option>Welfare Fee</option>
+                  <option>Share Purchase</option>
+                  <option>Share Selling</option>
+                  <option>Commissioning Fee</option>
+                  <option>Keep Sacco Cash in Cashier Pocket</option>
+                  <option>Deposit Sacco Cash Balance in Bank Account</option>
+                  <option>Other Sacco Business</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Amount (UGX) *</label>
+                <input id="tAmount" type="number" min="0" required/>
+              </div>
+            </div>
+
+            <!-- Share Purchase Fields -->
+            <div id="shareFields" class="hidden">
+              <div class="row2">
+                <div class="field">
+                  <label>Number of Shares *</label>
+                  <input id="tShares" type="number" min="1" value="1" onchange="calculateShareAmount()"/>
+                </div>
+                <div class="field">
+                  <label>Cost Per Share (UGX) *</label>
+                  <input id="tShareCost" type="number" min="1000" value="10000" onchange="calculateShareAmount()"/>
+                </div>
+              </div>
+              <div class="notice">Total Share Amount: <b id="tShareTotal">UGX 10,000</b></div>
+            </div>
+
+            <div class="field hidden" id="tOtherWrap">
+              <label>Describe Business *</label>
+              <input id="tOther"/>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label>Payment Mode *</label>
+                <select id="tMode" required onchange="renderPaymentFields()">
+                  <option value="">Select Mode</option>
+                  <option>Cash</option>
+                  <option>Bank</option>
+                  <option>Mobile Money</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Description / Notes</label>
+                <input id="tNotes" placeholder="Optional"/>
+              </div>
+            </div>
+
+            <div class="row2 hidden" id="bankFields">
+              <div class="field">
+                <label>Bank Name</label>
+                <select id="tBank">
+                  <option>Centenary Bank</option><option>Stanbic Bank</option><option>Standard Chartered</option>
+                  <option>DFCU Bank</option><option>Equity Bank</option><option>Absa Bank</option>
+                </select>
+              </div>
+              <div class="field"><label>Bank Account Number</label><input id="tBankAcc"/></div>
+            </div>
+
+            <div class="row2 hidden" id="mmFields">
+              <div class="field"><label>Mobile Provider</label><select id="tMMProv"><option>MTN</option><option>Airtel</option></select></div>
+              <div class="field"><label>Phone Number</label><input id="tMMPhone"/></div>
+            </div>
+
+            <button class="btn" style="width:100%; margin-top:8px">Record Transaction</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>All Transactions</h2>
+          <div class="actions noPrint" style="justify-content:flex-end; margin-bottom:10px">
+            <button class="btn info small" onclick="copyDocFromElement('txPrintArea','Transactions Report')">Copy as Word</button>
+            <button class="btn small" onclick="printElement('txPrintArea')">Print</button>
+          </div>
+          <div id="txPrintArea" class="printArea">
+            <div class="tableWrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th>Mode</th><th class="noPrint">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="section_loans" class="section hidden">
+        <div class="panel">
+          <h2>Apply for Loan</h2>
+          <div class="note">Loan processing fee is taken from Settings (% of principal). Loan application fee transaction is auto-recorded.</div>
+
+          <form onsubmit="applyForLoan(event)" style="margin-top:12px">
+            <div class="row2">
+              <div class="field">
+                <label>Select Applicant *</label>
+                <select id="lApplicant" required onchange="updateLoanCalcAndGuarantors()"></select>
+              </div>
+              <div class="field">
+                <label>Loan Category *</label>
+                <select id="lCategory" required onchange="toggleOther('lCategory','lCategoryOtherWrap')">
+                  <option value="">Select Category</option>
+                  <option>School fees loan</option>
+                  <option>Agriculture loan</option>
+                  <option>Business loan</option>
+                  <option>Medical/health loan</option>
+                  <option>Property loan</option>
+                  <option>Construction loan</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field hidden" id="lCategoryOtherWrap">
+              <label>Specify Loan Category *</label>
+              <input id="lCategoryOther"/>
+            </div>
+            <div class="row3">
+              <div class="field"><label>Loan Amount (UGX) *</label><input id="lAmount" type="number" min="0" required oninput="updateLoanCalcAndGuarantors()"/></div>
+              <div class="field">
+                <label>Duration *</label>
+                <input id="lDur" type="number" min="1" required oninput="updateLoanCalcAndGuarantors()"/>
+              </div>
+              <div class="field">
+                <label>Duration Type</label>
+                <select id="lDurType" onchange="updateLoanCalcAndGuarantors()">
+                  <option>Days</option><option>Weeks</option><option selected>Months</option><option>Years</option>
+                </select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label>Interest Rate (%) *</label>
+                <select id="lRate" required onchange="updateLoanCalcAndGuarantors()">
+                  <option value="0">0%</option>
+                  <option value="0.5">0.5%</option>
+                  <option value="1">1%</option>
+                  <option value="1.5">1.5%</option>
+                  <option value="2">2%</option>
+                  <option value="2.5">2.5%</option>
+                  <option value="3">3%</option>
+                  <option value="3.5">3.5%</option>
+                  <option value="4">4%</option>
+                  <option value="4.5">4.5%</option>
+                  <option value="5" selected>5%</option>
+                  <option value="10">10%</option>
+                  <option value="15">15%</option>
+                  <option value="20">20%</option>
+                  <option value="25">25%</option>
+                  <option value="30">30%</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Set Due Date Manually</label>
+                <input id="lDueManual" type="date" onchange="setManualDueDate()"/>
+              </div>
+            </div>
+            
+            <div class="row2">
+              <div class="field">
+                <label>Overdue Surcharge (%)</label>
+                <select id="lSurcharge" onchange="updateLoanCalcAndGuarantors()">
+                  <option value="0">0% (None)</option>
+                  <option value="0.5">0.5%</option>
+                  <option value="1">1%</option>
+                  <option value="1.5">1.5%</option>
+                  <option value="2">2%</option>
+                  <option value="2.5">2.5%</option>
+                  <option value="3">3%</option>
+                  <option value="3.5">3.5%</option>
+                  <option value="4">4%</option>
+                  <option value="4.5">4.5%</option>
+                  <option value="5">5%</option>
+                  <option value="6">6%</option>
+                  <option value="7">7%</option>
+                  <option value="8">8%</option>
+                  <option value="9">9%</option>
+                  <option value="10">10%</option>
+                  <option value="15">15%</option>
+                  <option value="20">20%</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Due Date (Auto)</label>
+                <input id="lDue" readonly/>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top:10px">
+              <h2 style="border-bottom:0;margin-bottom:8px;padding-bottom:0">Loan Details (Auto)</h2>
+              <div class="row3">
+                <div class="badge">Principal: <b id="lcP">UGX 0</b></div>
+                <div class="badge">Interest: <b id="lcI">UGX 0</b></div>
+                <div class="badge">Processing Fee: <b id="lcF">UGX 0</b></div>
+              </div>
+              <div style="margin-top:8px" class="row3">
+                <div class="badge">Commissioning Fee: <b id="lcC">UGX 0</b></div>
+                <div class="badge">Development Fund: <b id="lcD">UGX 0</b></div>
+                <div class="badge warn">Surcharge (if overdue): <b id="lcS">UGX 0</b></div>
+              </div>
+              <div style="margin-top:10px" class="badge ok">Total Repayment: <b id="lcT">UGX 0</b></div>
+            </div>
+            
+            <div class="panel" style="margin-top:10px">
+              <h2 style="border-bottom:0;margin-bottom:8px;padding-bottom:0">Repayment Options</h2>
+              <div class="field">
+                <label style="display:flex; gap:10px; align-items:center">
+                  <input id="lInstallment" type="checkbox" style="width:auto" onchange="toggleInstallmentOptions()"/>
+                  Pay in installments
+                </label>
+              </div>
+              <div id="installmentOptions" class="hidden">
+                <div class="row3">
+                  <div class="field">
+                    <label>Number of Installments</label>
+                    <input id="lInstallmentCount" type="number" min="2" value="3" onchange="calculateInstallments()"/>
+                  </div>
+                  <div class="field">
+                    <label>Payment Frequency</label>
+                    <select id="lInstallmentFreq" onchange="calculateInstallments()">
+                      <option>Weekly</option>
+                      <option selected>Monthly</option>
+                      <option>Quarterly</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Amount per Installment</label>
+                    <input id="lInstallmentAmount" readonly/>
+                  </div>
+                </div>
+                <div class="note">First payment due date will be set automatically after loan approval.</div>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top:10px">
+              <h2 style="border-bottom:0;margin-bottom:8px;padding-bottom:0">Guarantors</h2>
+              <div class="row2">
+                <div class="field"><label>First Guarantor *</label><select id="g1" required onchange="checkGuarantorEligibility()"></select></div>
+                <div class="field"><label>Savings Available</label><input id="g1Sav" readonly/></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label>Second Guarantor *</label><select id="g2" required onchange="checkGuarantorEligibility()"></select></div>
+                <div class="field"><label>Savings Available</label><input id="g2Sav" readonly/></div>
+              </div>
+              <div id="gWarn" class="warnBox hidden">Guarantors' savings plus applicant's savings must equal or exceed the loan amount.</div>
+            </div>
+
+            <div class="field"><label>Purpose of the Loan *</label><textarea id="lPurpose" rows="3" required></textarea></div>
+            <div class="field">
+              <label style="display:flex; gap:10px; align-items:center">
+                <input id="lTerms" type="checkbox" style="width:auto" required/>
+                I agree to the loan terms and conditions and certify that all information provided is accurate
+              </label>
+            </div>
+
+            <button class="btn" style="width:100%">Submit Loan Application</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Loan Applications</h2>
+          <div class="tabs noPrint">
+            <div class="tab active" id="loanTab_pending" onclick="setLoanTab('Pending')">Pending</div>
+            <div class="tab" id="loanTab_approved" onclick="setLoanTab('Approved')">Approved</div>
+            <div class="tab" id="loanTab_rejected" onclick="setLoanTab('Rejected')">Rejected</div>
+            <div class="tab" id="loanTab_completed" onclick="setLoanTab('Completed')">Completed</div>
+          </div>
+
+          <div class="actions noPrint" style="justify-content:flex-end; margin-bottom:10px">
+            <button class="btn info small" onclick="copyDocFromElement('loansPrintArea','Loans List')">Copy as Word</button>
+            <button class="btn small" onclick="printElement('loansPrintArea')">Print</button>
+          </div>
+
+          <div id="loansPrintArea" class="printArea">
+            <div class="tableWrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Member</th><th>Category</th><th>Amount</th><th>Status</th><th>Due</th><th class="noPrint">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="loansBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="section_interest" class="section hidden">
+        <div class="panel">
+          <h2>Distribute Interest</h2>
+          <div class="notice">Interest is distributed to members based on their savings proportion.</div>
+
+          <div class="row3">
+            <div class="badge">Available Interest: <b id="availInt">UGX 0</b></div>
+            <div class="badge">Last Distribution: <b id="lastDist">Never</b></div>
+            <div class="badge">Eligible Members: <b id="eligibleCount">0</b></div>
+          </div>
+
+          <div class="panel" style="margin-top:10px">
+            <h2 style="border-bottom:0;margin-bottom:8px;padding-bottom:0">Select Period</h2>
+            <div class="actions" style="justify-content:flex-start">
+              <button class="btn outline small" id="p_daily" onclick="setPeriod('daily')">Daily</button>
+              <button class="btn outline small" id="p_weekly" onclick="setPeriod('weekly')">Weekly</button>
+              <button class="btn small" id="p_monthly" onclick="setPeriod('monthly')">Monthly</button>
+              <button class="btn outline small" id="p_annually" onclick="setPeriod('annually')">Annually</button>
+            </div>
+            <div class="field" style="margin-top:10px">
+              <label>Distribution Date</label>
+              <input id="distDate" type="date" required/>
+            </div>
+          </div>
+
+          <div class="tableWrap" style="margin-top:10px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th><th>Account No</th><th>Total Savings</th><th>Percentage</th><th>Interest Amount</th>
+                </tr>
+              </thead>
+              <tbody id="distBody"></tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="3">Total</th>
+                  <th>100%</th>
+                  <th id="distTotal">UGX 0</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="actions noPrint" style="justify-content:flex-end; margin-top:12px">
+            <button class="btn info small" onclick="copyDocFromElement('interestPrintArea','Interest Distribution Preview')">Copy as Word</button>
+            <button class="btn small" onclick="printElement('interestPrintArea')">Print</button>
+            <button class="btn success" id="distBtn" onclick="confirmDistribution()">Distribute Interest</button>
+          </div>
+
+          <div id="interestPrintArea" class="printArea hidden"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Interest Distribution History</h2>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Period</th><th>Total Amount</th><th>Members</th><th class="noPrint">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="distHistBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shares Section -->
+      <div id="section_shares" class="section hidden">
+        <div class="panel">
+          <h2>Shares Overview</h2>
+          <div class="notice">Members can purchase shares to participate in Sacco ownership and receive dividends.</div>
+          
+          <div class="row3">
+            <div class="badge">Total Shares Issued: <b id="totalShares">0</b></div>
+            <div class="badge">Total Share Value: <b id="totalShareValue">UGX 0</b></div>
+            <div class="badge">Current Share Price: <b id="currentSharePrice">UGX 10,000</b></div>
+          </div>
+          
+          <div class="panel" style="margin-top:10px">
+            <h2 style="border-bottom:0;margin-bottom:8px;padding-bottom:0">Distribute Dividends</h2>
+            <div class="field">
+              <label>Available for Dividend Distribution (UGX)</label>
+              <input id="dividendAmount" type="number" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label>Distribution Date</label>
+              <input id="dividendDate" type="date" required/>
+            </div>
+            <button class="btn" onclick="previewDividendDistribution()">Preview Distribution</button>
+          </div>
+          
+          <div class="tableWrap" style="margin-top:10px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th><th>Account No</th><th>Shares</th><th>Percentage</th><th>Dividend Amount</th>
+                </tr>
+              </thead>
+              <tbody id="dividendBody"></tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="3">Total</th>
+                  <th>100%</th>
+                  <th id="dividendTotal">UGX 0</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          
+          <div class="actions noPrint" style="justify-content:flex-end; margin-top:12px">
+            <button class="btn info small" onclick="copyDocFromElement('sharesPrintArea','Share Dividend Preview')">Copy as Word</button>
+            <button class="btn small" onclick="printElement('sharesPrintArea')">Print</button>
+            <button class="btn success" id="dividendBtn" onclick="distributeShareDividends()">Distribute Dividends</button>
+          </div>
+          
+          <div id="sharesPrintArea" class="printArea hidden"></div>
+        </div>
+        
+        <div class="panel">
+          <h2>Member Share Holdings</h2>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Account No.</th><th>Member Name</th><th>Shares</th><th>Value</th><th>% Ownership</th>
+                </tr>
+              </thead>
+              <tbody id="sharesBody"></tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <h2>Dividend History</h2>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Total Amount</th><th>Members</th><th class="noPrint">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dividendHistBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="section_expenses" class="section hidden">
+        <div class="panel">
+          <h2>Record Expense</h2>
+          <form onsubmit="recordExpense(event)">
+            <div class="row2">
+              <div class="field">
+                <label>Expense Category *</label>
+                <select id="eCat" required onchange="toggleOther('eCat','eCatOtherWrap')">
+                  <option value="">Select Category</option>
+                  <option>Office Rent</option>
+                  <option>Utilities</option>
+                  <option>Stationery</option>
+                  <option>Transport</option>
+                  <option>Salaries</option>
+                  <option>Maintenance</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field"><label>Amount (UGX) *</label><input id="eAmt" type="number" min="0" required/></div>
+            </div>
+            <div class="field hidden" id="eCatOtherWrap">
+              <label>Specify Category *</label>
+              <input id="eCatOther"/>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Expense Date *</label><input id="eDate" type="date" required/></div>
+              <div class="field">
+                <label>Payment Method *</label>
+                <select id="ePay" required><option>Cash</option><option>Bank</option><option>Mobile Money</option><option>Other</option></select>
+              </div>
+            </div>
+            <div class="field"><label>Description/Notes *</label><textarea id="eDesc" rows="3" required></textarea></div>
+            <button class="btn" style="width:100%">Record Expense</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Expense History</h2>
+          <div class="actions noPrint" style="justify-content:flex-end; margin-bottom:10px">
+            <button class="btn info small" onclick="copyDocFromElement('expPrintArea','Expenses Report')">Copy as Word</button>
+            <button class="btn small" onclick="printElement('expPrintArea')">Print</button>
+          </div>
+          <div id="expPrintArea" class="printArea">
+            <div class="tableWrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Category</th><th>Amount</th><th>Payment</th><th>Description</th><th class="noPrint">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="section_reports" class="section hidden">
+        <div class="panel">
+          <h2>Reports</h2>
+
+          <div class="tabs noPrint">
+            <div class="tab active" id="repTab_fin" onclick="setReportTab('fin')">Financial Statement</div>
+            <div class="tab" id="repTab_ledger" onclick="setReportTab('ledger')">Member Ledger</div>
+            <div class="tab" id="repTab_tx" onclick="setReportTab('tx')">Transaction Report</div>
+            <div class="tab" id="repTab_loans" onclick="setReportTab('loans')">Loans Report</div>
+            <div class="tab" id="repTab_shares" onclick="setReportTab('shares')">Shares Report</div>
+            <div class="tab" id="repTab_trial" onclick="setReportTab('trial')">Trial Balance</div>
+            <div class="tab" id="repTab_bs" onclick="setReportTab('bs')">Balance Sheet</div>
+          </div>
+
+          <!-- Financial -->
+          <div id="rep_fin">
+            <div class="row2">
+              <div class="field"><label>From Date</label><input id="rfFrom" type="date"/></div>
+              <div class="field"><label>To Date</label><input id="rfTo" type="date"/></div>
+            </div>
+            <div class="actions noPrint" style="justify-content:flex-end">
+              <button class="btn" onclick="generateFinancialStatement()">Generate</button>
+              <button class="btn info small" onclick="copyDocFromElement('repOut','Financial Statement')">Copy as Word</button>
+              <button class="btn small" onclick="printElement('repOut')">Print</button>
+            </div>
+          </div>
+
+          <!-- Ledger -->
+          <div id="rep_ledger" class="hidden">
+            <div class="field"><label>Select Member</label><select id="rlMember"></select></div>
+            <div class="actions noPrint" style="justify-content:flex-end">
+              <button class="btn" onclick="generateMemberLedger()">Generate</button>
+              <button class="btn info small" onclick="copyDocFromElement('repOut','Member Ledger')">Copy as Word</button>
+              <button class="btn small" onclick="printElement('repOut')">Print</button>
+            </div>
+          </div>
+
+          <!-- Transactions report -->
+          <div id="rep_tx" class="hidden">
+            <div class="row3">
+              <div class="field"><label>From Date</label><input id="rtFrom" type="date"/></div>
+              <div class="field"><label>To Date</label><input id="rtTo" type="date"/></div>
+              <div class="field">
+                <label>Type</label>
+                <select id="rtType">
+                  <option value="">All Types</option>
+                  <option>Savings</option>
+                  <option>Fixed Savings</option>
+                  <option>Withdrawal</option>
+                  <option>Membership Fee</option>
+                  <option>Loan Application Fee</option>
+                  <option>Buying member passbook</option>
+                  <option>Development Fund</option>
+                  <option>Loan Processing Fee</option>
+                  <option>Welfare Fee</option>
+                  <option>Loan</option>
+                  <option>Loan Repayment</option>
+                  <option>Loan Interest</option>
+                  <option>Interest Distribution</option>
+                  <option>Share Purchase</option>
+                  <option>Share Selling</option>
+                  <option>Share Dividend</option>
+                  <option>Commissioning Fee</option>
+                  <option>Keep Sacco Cash in Cashier Pocket</option>
+                  <option>Deposit Sacco Cash Balance in Bank Account</option>
+                  <option>Other Sacco Business</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions noPrint" style="justify-content:flex-end">
+              <button class="btn" onclick="generateTransactionsReport()">Generate</button>
+              <button class="btn info small" onclick="copyDocFromElement('repOut','Transactions Report')">Copy as Word</button>
+              <button class="btn small" onclick="printElement('repOut')">Print</button>
+            </div>
+          </div>
+
+          <!-- Loans report -->
+          <div id="rep_loans" class="hidden">
+            <div class="row3">
+              <div class="field"><label>From Date</label><input id="rLFrom" type="date"/></div>
+              <div class="field"><label>To Date</label><input id="rLTo" type="date"/></div>
+              <div class="field">
+                <label>Status</label>
+                <select id="rLStatus">
+                  <option value="">All</option>
+                  <option>Pending</option><option>Approved</option><option>Rejected</option><option>Completed</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions noPrint" style="justify-content:flex-end">
+              <button class="btn" onclick="generateLoansReport()">Generate</button>
+              <button class="btn info small" onclick="copyDocFromElement('repOut','Loans Report')">Copy as Word</button>
+              <button class="btn small" onclick="printElement('repOut')">Print</button>
+            </div>
+          </div>
+          
+          <!-- Shares report -->
+          <div id="rep_shares" class="hidden">
+            <div class="row2">
+              <div class="field"><label>From Date</label><input id="rSFrom" type="date"/></div>
+              <div class="field"><label>To Date</label><input id="rSTo" type="date"/></div>
+            </div>
+            <div class="actions noPrint" style="justify-content:flex-end">
+              <button class="btn" onclick="generateSharesReport()">Generate</button>
+              <button class="btn info small" onclick="copyDocFromElement('repOut','Shares Report')">Copy as Word</button>
+              <button class="btn small" onclick="printElement('repOut')">Print</button>
+            </div>
+          </div>
+
+          <!-- Trial balance -->
+          <div id="rep_trial" class="hidden">
+            <div class="note">Auto-formulated from your system totals (cash/treasury logic). This is a simple internal trial balance suitable for Sacco reporting.</div>
+            <div class="actions noPrint" style="justify-content:flex-end; margin-top:10px">
+              <button class="btn" onclick="generateTrialBalance()">Generate</button>
+              <button class="btn info small" onclick="copyDocFromElement('repOut','Trial Balance')">Copy as Word</button>
+              <button class="btn small" onclick="printElement('repOut')">Print</button>
+            </div>
+          </div>
+
+          <!-- Balance sheet -->
+          <div id="rep_bs" class="hidden">
+            <div class="note">Auto-formulated Balance Sheet based on available data: Treasury as Cash, Loans Outstanding, and Members Savings as Liability.</div>
+            <div class="actions noPrint" style="justify-content:flex-end; margin-top:10px">
+              <button class="btn" onclick="generateBalanceSheet()">Generate</button>
+              <button class="btn info small" onclick="copyDocFromElement('repOut','Balance Sheet')">Copy as Word</button>
+              <button class="btn small" onclick="printElement('repOut')">Print</button>
+            </div>
+          </div>
+
+          <div id="repOut" class="printArea" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <div id="section_settings" class="section hidden">
+        <div class="panel">
+          <h2>System Settings</h2>
+          <form onsubmit="saveSettings(event)">
+            <div class="row2">
+              <div class="field"><label>Sacco Name *</label><input id="sName" required/></div>
+              <div class="field"><label>Phone</label><input id="sPhone"/></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Email</label><input id="sEmail" type="email"/></div>
+              <div class="field"><label>Location</label><input id="sLoc"/></div>
+            </div>
+            <div class="row3">
+              <div class="field"><label>Loan Application Fee (UGX)</label><input id="sAppFee" type="number" min="0"/></div>
+              <div class="field"><label>Loan Processing Fee (%)</label><input id="sProcRate" type="number" min="0" step="0.1"/></div>
+              <div class="field"><label>Share Price (UGX)</label><input id="sSharePrice" type="number" min="1000" value="10000"/></div>
+            </div>
+            
+            <div class="row2">
+              <div class="field"><label>Commissioning Fee (%)</label><input id="sCommissionRate" type="number" min="0" step="0.1"/></div>
+              <div class="field"><label>Development Fund (%)</label><input id="sDevFundRate" type="number" min="0" step="0.1"/></div>
+            </div>
+            
+            <div class="field"><label>Vision Statement</label><textarea id="sVision" rows="3"></textarea></div>
+
+            <div class="field">
+              <label>Sacco Logo</label>
+              <input id="sLogo" type="file" accept="image/*" onchange="previewImage(event,'logoPreview')"/>
+              <div style="margin-top:10px; border:2px dashed #d1d5db; border-radius:12px; padding:12px; text-align:center" id="logoPreview">No logo</div>
+            </div>
+
+            <div class="actions noPrint" style="justify-content:flex-end; margin-top:8px">
+              <button class="btn">Save Settings</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Manual Printable Forms (Headed Paper)</h2>
+          <div class="actions noPrint" style="justify-content:flex-start; flex-wrap:wrap">
+            <button class="btn info" onclick="openManualForm('membership')">Generate Manual Membership Registration Form</button>
+            <button class="btn info" onclick="openManualForm('loan')">Generate Manual Loan Application Form</button>
+          </div>
+          <div class="note" style="margin-top:10px">You can Print or Copy as Word from the opened form.</div>
+        </div>
+
+        <div class="panel">
+          <h2>Admin Security</h2>
+          <form onsubmit="changeAdminPassword(event)">
+            <div class="row2">
+              <div class="field"><label>Current Admin Password *</label><input id="pCur" type="password" required/></div>
+              <div class="field"><label>New Admin Password *</label><input id="pNew" type="password" required/></div>
+            </div>
+            <div class="field"><label>Confirm New Password *</label><input id="pCon" type="password" required/></div>
+            <button class="btn">Change Password</button>
+          </form>
+        </div>
+        
+        <div class="panel">
+          <h2>Subscription Management</h2>
+          <div class="notice">Subscription update requires developer access code verification.</div>
+          <form onsubmit="updateSubscription(event)">
+            <div class="row2">
+              <div class="field">
+                <label>Developer Access Code *</label>
+                <input id="subDevCode" type="password" required placeholder="Enter developer code first"/>
+              </div>
+              <div class="field">
+                <label>Current Subscription End</label>
+                <input id="subEnd" readonly/>
+              </div>
+            </div>
+            <div class="field">
+              <label>Extend Subscription (Days) *</label>
+              <input id="subDays" type="number" min="1" required disabled/>
+            </div>
+            <button id="verifyDevBtn" class="btn" type="button" onclick="verifyDeveloperForSubscription()">Verify Developer Access</button>
+            <button id="updateSubBtn" class="btn warning" type="submit" disabled>Update Subscription</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Backup / Move to New Device</h2>
+          <div class="note">To keep data for many years and move to new computers/phones, export a backup file and import it on the new device.</div>
+          <div class="actions noPrint" style="justify-content:flex-start; flex-wrap:wrap; margin-top:10px">
+            <button class="btn success" onclick="exportBackup()">Export Backup (.json)</button>
+            <label class="btn outline" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer">
+              Import Backup
+              <input type="file" accept="application/json" style="display:none" onchange="importBackup(event)"/>
+            </label>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <h2>Google Drive Integration</h2>
+          <div class="note">Connect to Google Drive to automatically back up your data to the cloud.</div>
+          <div style="margin-top:10px" id="driveStatus">Not connected</div>
+          <div class="actions noPrint" style="justify-content:flex-start; flex-wrap:wrap; margin-top:10px">
+            <button class="btn" id="connectDrive" onclick="connectGoogleDrive()">Connect to Google Drive</button>
+            <button class="btn warning" id="disconnectDrive" onclick="disconnectGoogleDrive()" style="display:none">Disconnect</button>
+            <button class="btn info" id="syncDrive" onclick="syncWithGoogleDrive()" style="display:none">Sync Now</button>
+          </div>
+          <div id="driveLastSync" class="note" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- Member Edit Modal -->
+      <div id="memberEditModal" class="modal">
+        <div class="box">
+          <div class="modalHeader">
+            <h3>Edit Member</h3>
+            <button class="closeBtn" onclick="closeModal('memberEditModal')">✕</button>
+          </div>
+          <div class="modalBody">
+            <form onsubmit="updateMember(event)">
+              <input type="hidden" id="editMemberId" />
+              <div class="row2">
+                <div class="field"><label>First Name *</label><input id="editFirst" required/></div>
+                <div class="field"><label>Last Name *</label><input id="editLast" required/></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label>Date of Birth *</label><input id="editDob" type="date" required/></div>
+                <div class="field">
+                  <label>Gender *</label>
+                  <select id="editGender" required>
+                    <option>Male</option>
+                    <option>Female</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field"><label>NIN Number *</label><input id="editNin" required/></div>
+                <div class="field"><label>Nationality *</label><input id="editNat" required/></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label>Phone Number *</label><input id="editPhone" required/></div>
+                <div class="field"><label>Email</label><input id="editEmail" type="email"/></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label>District *</label><input id="editDistrict" required/></div>
+                <div class="field"><label>Village/Town *</label><input id="editVillage" required/></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label>Occupation</label><input id="editOcc"/></div>
+                <div class="field">
+                  <label>Account Type *</label>
+                  <select id="editType" required onchange="toggleOther('editType','editTypeOtherWrap')">
+                    <option>Individual Account</option>
+                    <option>Group Account</option>
+                    <option>Institutional Account</option>
+                    <option>Junior Account</option>
+                    <option>Business Account</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field hidden" id="editTypeOtherWrap">
+                <label>Specify Account Type *</label>
+                <input id="editTypeOther"/>
+              </div>
+              <div class="field">
+                <label>Account Number *</label>
+                <input id="editAccNum" required/>
+              </div>
+              <div class="field">
+                <label>Member Photo</label>
+                <input id="editPhoto" type="file" accept="image/*" onchange="previewImage(event,'editPhotoPreview')"/>
+                <div style="margin-top:10px; border:2px dashed #d1d5db; border-radius:12px; padding:12px; text-align:center" id="editPhotoPreview">No new photo</div>
+              </div>
+              <div class="actions" style="justify-content:flex-end; margin-top:12px">
+                <button type="button" class="btn outline" onclick="closeModal('memberEditModal')">Cancel</button>
+                <button type="submit" class="btn">Update Member</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Loan Payment Modal -->
+      <div id="loanPaymentModal" class="modal">
+        <div class="box">
+          <div class="modalHeader">
+            <h3>Record Loan Payment</h3>
+            <button class="closeBtn" onclick="closeModal('loanPaymentModal')">✕</button>
+          </div>
+          <div class="modalBody">
+            <form onsubmit="recordLoanPayment(event)">
+              <input type="hidden" id="paymentLoanId" />
+              
+              <div class="notice" id="loanPaymentSummary"></div>
+              
+              <div class="row2">
+                <div class="field">
+                  <label>Payment Type *</label>
+                  <select id="paymentType" required onchange="togglePaymentOptions()">
+                    <option value="full">Full Payment (Principal + Interest)</option>
+                    <option value="installment">Installment Payment</option>
+                    <option value="interest">Interest Only</option>
+                    <option value="principal">Principal Only</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Payment Date *</label>
+                  <input id="paymentDate" type="date" required/>
+                </div>
+              </div>
+              
+              <div class="field">
+                <label>Amount (UGX) *</label>
+                <input id="paymentAmount" type="number" min="0" required/>
+              </div>
+              
+              <div class="row2">
+                <div class="field">
+                  <label>Payment Method *</label>
+                  <select id="paymentMethod" required>
+                    <option>Cash</option>
+                    <option>Bank</option>
+                    <option>Mobile Money</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Notes</label>
+                  <input id="paymentNotes" placeholder="Optional"/>
+                </div>
+              </div>
+              
+              <div class="actions" style="justify-content:flex-end; margin-top:12px">
+                <button type="button" class="btn outline" onclick="closeModal('loanPaymentModal')">Cancel</button>
+                <button type="submit" class="btn success">Record Payment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Marquee -->
+  <div class="marqueeBar noPrint">
+    <div class="marqueeText">Designed and Developed by MBEBAICT-B DIGITAL SOFTWARE TECH.SOLUTIONS 0780499004</div>
+  </div>
+
+  <!-- Modal: Generic document viewer -->
+  <div class="modal" id="docModal">
+    <div class="box">
+      <div class="modalHeader">
+        <h3 id="docModalTitle">Document</h3>
+        <button class="closeBtn" onclick="closeModal('docModal')">✕</button>
+      </div>
+      <div class="modalBody">
+        <div id="docModalContent" class="printArea"></div>
+        <div class="printRow noPrint">
+          <button class="btn info small" onclick="copyDocFromElement('docModalContent', document.getElementById('docModalTitle').textContent)">Copy as Word</button>
+          <button class="btn small" onclick="printElement('docModalContent')">Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+    <script> src="script.js"</script>
+</html
